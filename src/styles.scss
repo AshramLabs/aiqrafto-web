@@ -1,4 +1,26 @@
 @import '@fontsource-variable/manrope/index.css';
+
+:root {
+  color-scheme: light;
+  --paper: #f0f3f1;
+  --surface: #fbfcfb;
+  --surface-raised: #ffffff;
+  --ink: #1d2924;
+  --muted: #64716b;
+  --line: #d7dfda;
+  --forest: #285d48;
+  --forest-hover: #1f4b39;
+  --mint: #e2eee7;
+  --warning: #8a5a16;
+  --danger: #a63e39;
+  --radius-small: 0.65rem;
+  --radius-large: 1.15rem;
+  --shadow-workbench: 0 18px 50px rgb(25 42 34 / 8%);
+
+  background: var(--paper);
+  color: var(--ink);
+}
+
 * {
   box-sizing: border-box;
 }
