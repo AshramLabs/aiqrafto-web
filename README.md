@@ -28,6 +28,44 @@ Build the production application with:
 npm run build
 ```
 
+## GitHub Pages preview
+
+After the Pages workflow is merged to `main`, it publishes the app at
+<https://ashramlabs.github.io/aiqrafto-web/>. In the repository settings, open
+**Settings → Pages** and set **Build and deployment → Source** to **GitHub
+Actions**. The first deployment starts automatically after the workflow lands
+on `main`; its status and URL appear under the `github-pages` environment.
+
+The Design Studio's Mock AI works without a backend. To use the Ollama models
+from the hosted page, Ollama on your own computer must allow the page's browser
+origin. Set `OLLAMA_ORIGINS` to `https://ashramlabs.github.io` and restart
+Ollama. On Linux with Ollama installed as a systemd service, run
+`sudo systemctl edit ollama.service`, add this under `[Service]`, then run
+`sudo systemctl daemon-reload && sudo systemctl restart ollama`:
+
+```ini
+[Service]
+Environment="OLLAMA_ORIGINS=https://ashramlabs.github.io"
+```
+
+For Docker, pass the variable when starting the container (keep the existing
+container name if you replace your current one):
+
+```sh
+docker run -d --name aiqrafto-ollama-pages -p 127.0.0.1:11434:11434 \
+  -v aiqrafto-ollama:/root/.ollama -e OLLAMA_NO_CLOUD=1 \
+  -e OLLAMA_ORIGINS=https://ashramlabs.github.io ollama/ollama
+docker exec aiqrafto-ollama-pages ollama pull qwen3:4b
+docker exec aiqrafto-ollama-pages ollama pull qwen3:1.7b
+```
+
+The origin is the GitHub Pages hostname only; it does not include
+`/aiqrafto-web/`. Ollama still runs locally and the page sends generation
+requests to `127.0.0.1:11434` on the computer viewing the site. Chrome may ask
+for permission to let the page access an app running on your computer; allow it
+to use Ollama. The authenticated Model Workspace also needs the backend running
+locally and configured to allow the Pages origin.
+
 ## Design Studio
 
 The Design Studio at `/` includes a built-in walnut knot example and a local
