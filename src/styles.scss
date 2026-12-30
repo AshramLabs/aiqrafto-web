@@ -31,14 +31,14 @@ body {
     500 15px/1.6 'Manrope Variable',
     sans-serif;
 }
-button,
-textarea {
+app-studio-page button,
+app-studio-page textarea {
   font: inherit;
   color: inherit;
   border: 0;
   background: none;
 }
-button {
+app-studio-page button {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -49,26 +49,26 @@ button {
   border-radius: 10px;
   padding: 9px 13px;
 }
-button:hover {
+app-studio-page button:hover {
   background: #edf0f7;
 }
-button:disabled {
+app-studio-page button:disabled {
   cursor: default;
   opacity: 0.65;
 }
-button:focus-visible {
+app-studio-page button:focus-visible {
   outline: 2px solid #485bfa;
 }
-ui-icon {
+app-studio-page ui-icon {
   font-size: 19px;
 }
-h1,
-h2,
-p {
+app-studio-page h1,
+app-studio-page h2,
+app-studio-page p {
   margin: 0;
 }
 
-app-root section {
+app-studio-page section {
   .float {
     position: absolute;
     background: white;
@@ -142,7 +142,7 @@ app-root section {
   }
 }
 
-app-root {
+app-studio-page {
   section {
     position: relative;
     overflow: hidden;
@@ -152,6 +152,7 @@ app-root {
     content: '';
     position: absolute;
     inset: 0;
+    pointer-events: none;
     background: radial-gradient(#8791a340 1px, transparent 1px) 0 0/24px 24px;
     mask-image: radial-gradient(ellipse, #0002, #000);
   }
@@ -185,13 +186,13 @@ app-root {
     background: #21b989;
   }
 }
-select.mode {
+app-studio-page select.mode {
   border: 0;
   cursor: pointer;
   font: inherit;
   font-size: 12px;
 }
-app-root dialog.comparison {
+app-studio-page dialog.comparison {
   width: min(1200px, 96vw);
   height: min(880px, 94dvh);
   max-width: 96vw;
@@ -199,8 +200,8 @@ app-root dialog.comparison {
   color: #1b2030;
 }
 @media (max-width: 600px) {
-  app-root header .history,
-  app-root header .versions-toggle {
+  app-studio-page header .history,
+  app-studio-page header .versions-toggle {
     padding: 5px;
     font-size: 12px;
   }
