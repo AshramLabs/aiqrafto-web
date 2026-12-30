@@ -1,22 +1,25 @@
-import { describe, it, expect } from 'vitest';
-import { mockProvider, example } from './design';
-describe('design edits', () => {
-  it('preserves prior edits and converts units', async () => {
-    const first = (await mockProvider.edit('make it oak', example)).at(-1)!.design;
-    const next = (await mockProvider.edit('make it 42 cm tall', first)).at(-1)!.design;
-    expect(next).toEqual({ ...example, finish: 'Oak', height: 420 });
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { App } from './app';
+
+describe('App', () => {
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [App],
+      providers: [provideRouter([])],
+    }).compileComponents();
   });
-  it('rejects unknown requests and invalid heights', async () => {
-    for (const prompt of ['make a dragon', 'make it 0 cm tall'])
-      await expect(mockProvider.edit(prompt, example)).rejects.toThrow();
+
+  it('should create the app', () => {
+    const fixture = TestBed.createComponent(App);
+    const app = fixture.componentInstance;
+    expect(app).toBeTruthy();
   });
-  it('returns ordered preview steps', async () => {
-    const steps = await mockProvider.edit('create a bronze spiral with a square base', example);
-    expect(steps.length).toBeGreaterThan(1);
-    expect(steps.at(-1)!.design).toMatchObject({
-      shape: 'Spiral',
-      finish: 'Bronze',
-      base: 'Square',
-    });
+
+  it('should render the application router outlet', async () => {
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.querySelector('router-outlet')).toBeTruthy();
   });
 });

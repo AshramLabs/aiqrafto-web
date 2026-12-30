@@ -1,0 +1,9 @@
+<div #canvasHost class="viewer-canvas" [attr.aria-label]="locale.text('preview')">
+  @if (loading()) {
+    <div class="viewer-message" role="status">{{ locale.text('previewLoading') }}</div>
+  } @else if (failed()) {
+    <div class="viewer-message viewer-error" role="alert">{{ locale.text('previewError') }}</div>
+  } @else if (!loaded() && previewAvailable()) {
+    <div class="viewer-message" role="status">{{ locale.text('previewLoading') }}</div>
+  }
+</div>
