@@ -1,0 +1,278 @@
+<main class="workspace-page">
+  <input
+    #modelFilePicker
+    class="visually-hidden"
+    type="file"
+    accept=".stl,.obj,.3mf,.step,.stp"
+    tabindex="-1"
+    aria-hidden="true"
+    (change)="chooseFile($event)"
+  />
+  <header class="topbar">
+    <a class="wordmark" routerLink="/models">
+      <span class="wordmark-mark" aria-hidden="true">A</span>
+      <span>{{ locale.text('brand') }}</span>
+    </a>
+
+    <div class="topbar-tools">
+      <span class="active-section">{{ locale.text('workspace') }}</span>
+      <div class="locale-switch" role="group" [attr.aria-label]="locale.text('language')">
+        <button
+          type="button"
+          [attr.aria-pressed]="locale.locale() === 'de'"
+          (click)="setLocale('de')"
+        >
+          DE
+        </button>
+        <button
+          type="button"
+          [attr.aria-pressed]="locale.locale() === 'en'"
+          (click)="setLocale('en')"
+        >
+          EN
+        </button>
+      </div>
+      <button class="text-button sign-out" type="button" (click)="signOut()">
+        {{ locale.text('signOut') }}
+      </button>
+    </div>
+  </header>
+
+  <section class="workspace-heading" aria-labelledby="page-title">
+    <div>
+      <p class="studio-note">{{ locale.text('workspace') }}</p>
+      <h1 id="page-title">{{ locale.text('yourModels') }}</h1>
+    </div>
+    <button class="primary-button heading-upload" type="button" (click)="modelFilePicker.click()">
+      <span aria-hidden="true">＋</span>
+      {{ locale.text('uploadModel') }}
+    </button>
+  </section>
+
+  @if (logoutError()) {
+    <p class="page-alert" role="alert">{{ locale.text('unavailable') }}</p>
+  }
+  @if (uploadError()) {
+    <p class="page-alert" role="alert">{{ uploadError() }}</p>
+  }
+  @if (workspaceError()) {
+    <p class="page-alert" role="alert">{{ locale.text('unavailable') }}</p>
+  }
+
+  <section class="workbench" aria-label="{{ locale.text('workspace') }}">
+    <aside class="file-rail" aria-label="{{ locale.text('yourModels') }}">
+      <div class="rail-heading">
+        <h2>{{ locale.text('yourModels') }}</h2>
+        <span>{{ files().length }}</span>
+      </div>
+
+      <div class="drop-target" (dragover)="allowDrop($event)" (drop)="dropFile($event)">
+        <span class="upload-glyph" aria-hidden="true">↥</span>
+        <strong>{{ locale.text('dropFiles') }}</strong>
+        <span class="drop-copy">{{ locale.text('orChoose') }}</span>
+        <button class="choose-button" type="button" (click)="modelFilePicker.click()">
+          {{ locale.text('chooseFile') }}
+        </button>
+        <span class="supported-formats">{{ locale.text('supportedFormats') }}</span>
+      </div>
+
+      @if (upload(); as uploadState) {
+        <div class="upload-progress" aria-live="polite">
+          <div class="progress-caption">
+            <span>{{ locale.text('uploadInProgress') }}</span>
+            <span>{{ uploadState.percent }}%</span>
+          </div>
+          <div
+            class="progress-track"
+            role="progressbar"
+            [attr.aria-label]="locale.text('uploadInProgress')"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            [attr.aria-valuenow]="uploadState.percent"
+          >
+            <span [style.width.%]="uploadState.percent"></span>
+          </div>
+          <span class="upload-filename">{{ uploadState.filename }}</span>
+        </div>
+      }
+
+      <div class="model-list" aria-label="{{ locale.text('yourModels') }}">
+        @if (loadingFiles() && files().length === 0) {
+          <p class="rail-message" aria-live="polite">{{ locale.text('loading') }}</p>
+        } @else if (files().length === 0) {
+          <p class="rail-message">{{ locale.text('noModels') }}</p>
+        } @else {
+          @for (file of files(); track file.id) {
+            <button
+              class="model-item"
+              type="button"
+              [class.selected]="selectedFileId() === file.id"
+              [attr.aria-pressed]="selectedFileId() === file.id"
+              (click)="selectFile(file)"
+            >
+              <span class="file-icon" aria-hidden="true">3D</span>
+              <span class="file-copy">
+                <strong>{{ file.originalFilename }}</strong>
+                <span>{{ formatFileSize(file.sizeBytes) }}</span>
+              </span>
+              <span class="file-status" [class.status-ready]="file.status === 'READY'">
+                {{ locale.text(statusKey(file)) }}
+              </span>
+            </button>
+          }
+        }
+      </div>
+    </aside>
+
+    <section class="preview-column" [attr.aria-label]="locale.text('preview')">
+      @if (selectedFile(); as selected) {
+        <div class="preview-heading">
+          <div class="selected-file-heading">
+            <span class="file-type">{{
+              selected.mediaType.replace('model/', '').toUpperCase()
+            }}</span>
+            <h2>{{ selected.originalFilename }}</h2>
+          </div>
+          <span
+            class="job-state"
+            [class.job-active]="
+              geometry()?.status === 'QUEUED' || geometry()?.status === 'PROCESSING'
+            "
+          >
+            {{ locale.text(geometryStatusKey(geometry())) }}
+          </span>
+        </div>
+
+        <div class="preview-stage">
+          <app-model-viewer
+            [fileId]="selected.id"
+            [previewAvailable]="
+              geometry()?.status === 'SUCCEEDED' && geometry()?.previewAvailable === true
+            "
+          />
+          @if (selected.status === 'PENDING') {
+            <div class="preview-message">
+              <span class="state-mark" aria-hidden="true">◌</span>
+              <p>{{ locale.text('pendingUpload') }}</p>
+            </div>
+          } @else if (geometry()?.status === 'QUEUED' || geometry()?.status === 'PROCESSING') {
+            <div class="preview-message">
+              <span class="state-mark processing-mark" aria-hidden="true">◌</span>
+              <p>{{ locale.text(geometryStatusKey(geometry())) }}</p>
+            </div>
+          } @else if (geometry()?.status === 'FAILED') {
+            <div class="preview-message">
+              <span class="state-mark error-mark" aria-hidden="true">!</span>
+              <p>{{ locale.text('processingFailed') }}</p>
+            </div>
+          } @else if (geometry()?.report?.status === 'INVALID') {
+            <div class="preview-message">
+              <span class="state-mark error-mark" aria-hidden="true">!</span>
+              <p>{{ locale.text('invalidGeometry') }}</p>
+            </div>
+          } @else if (geometry()?.report?.status === 'NOT_EVALUATED') {
+            <div class="preview-message">
+              <span class="state-mark error-mark" aria-hidden="true">!</span>
+              <p>{{ locale.text('notEvaluated') }}</p>
+            </div>
+          } @else if (!geometry()?.previewAvailable) {
+            <div class="preview-message">
+              <span class="state-mark" aria-hidden="true">◇</span>
+              <p>{{ locale.text('noPreviewYet') }}</p>
+            </div>
+          }
+        </div>
+      } @else {
+        <div class="empty-preview">
+          <div class="empty-object" aria-hidden="true"><span></span></div>
+          <h2>{{ locale.text('noModels') }}</h2>
+          <p>{{ locale.text('noModelsDescription') }}</p>
+        </div>
+      }
+    </section>
+
+    <aside class="report-panel" aria-labelledby="report-title">
+      <div class="report-heading">
+        <p class="studio-note">{{ locale.text('processed') }}</p>
+        <h2 id="report-title">{{ locale.text('geometryReport') }}</h2>
+      </div>
+
+      @if (loadingGeometry()) {
+        <p class="report-placeholder" aria-live="polite">{{ locale.text('loading') }}</p>
+      } @else if (geometry()?.report; as report) {
+        <div
+          class="report-status"
+          [class.report-invalid]="report.status === 'INVALID' || report.status === 'NOT_EVALUATED'"
+        >
+          <span class="status-dot" aria-hidden="true"></span>
+          <span>{{ locale.text(geometryStatusKey(geometry())) }}</span>
+        </div>
+
+        <section class="measurement-block">
+          <h3>{{ locale.text('dimensions') }}</h3>
+          @if (report.metadata.boundingBox; as bounds) {
+            <p class="dimension-value">
+              {{ formatDimension(bounds.dimensions.x) }} ×
+              {{ formatDimension(bounds.dimensions.y) }} ×
+              {{ formatDimension(bounds.dimensions.z) }}
+            </p>
+          } @else {
+            <p class="dimension-value">—</p>
+          }
+          <p class="unit-line">
+            {{ locale.text('units') }} <strong>{{ locale.text('unknownUnits') }}</strong>
+          </p>
+        </section>
+
+        <dl class="report-metrics">
+          <div>
+            <dt>{{ locale.text('vertices') }}</dt>
+            <dd>{{ report.metadata.vertexCount }}</dd>
+          </div>
+          <div>
+            <dt>{{ locale.text('faces') }}</dt>
+            <dd>{{ report.metadata.faceCount }}</dd>
+          </div>
+          <div>
+            <dt>{{ locale.text('triangles') }}</dt>
+            <dd>{{ report.metadata.triangleCount }}</dd>
+          </div>
+          <div>
+            <dt>{{ locale.text('components') }}</dt>
+            <dd>{{ report.metadata.componentCount }}</dd>
+          </div>
+          @if (report.metadata.watertight !== null) {
+            <div>
+              <dt>{{ locale.text('watertight') }}</dt>
+              <dd>{{ locale.text(report.metadata.watertight ? 'yes' : 'no') }}</dd>
+            </div>
+          }
+        </dl>
+
+        @if (report.warnings.length > 0) {
+          <section class="report-notes">
+            <h3>{{ locale.text('warnings') }}</h3>
+            <ul>
+              @for (warning of report.warnings; track warning) {
+                <li>{{ locale.text(warningKey(warning)) }}</li>
+              }
+            </ul>
+          </section>
+        }
+        @if (report.errors.length > 0) {
+          <section class="report-notes report-errors">
+            <h3>{{ locale.text('issues') }}</h3>
+            <ul>
+              @for (issue of report.errors; track issue.code) {
+                <li>{{ locale.text(warningKey(issue.code)) }}</li>
+              }
+            </ul>
+          </section>
+        }
+        <p class="report-footnote">{{ locale.text('saveReportNote') }}</p>
+      } @else {
+        <p class="report-placeholder">{{ locale.text('noGeometryReport') }}</p>
+      }
+    </aside>
+  </section>
+</main>
