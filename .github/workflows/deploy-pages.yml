@@ -33,7 +33,7 @@ jobs:
         run: npm ci
 
       - name: Build static site
-        run: npm run build -- --base-href /aiqrafto-web/
+        run: npm run build -- --base-href /aiqrafto-web/ --deploy-url /aiqrafto-web/
 
       - name: Prepare Pages artifact
         run: |
