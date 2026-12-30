@@ -1,6 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
+import { RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { LocaleStore } from '../../core/i18n/locale.store';
 import type { Locale, MessageKey } from '../../core/i18n/messages';
@@ -12,7 +13,7 @@ import { ModelsApi, modelMediaType } from './models.api';
 
 @Component({
   selector: 'app-model-workspace-page',
-  imports: [ModelViewerComponent],
+  imports: [ModelViewerComponent, RouterLink],
   templateUrl: './model-workspace-page.html',
   styleUrl: './model-workspace-page.scss',
 })

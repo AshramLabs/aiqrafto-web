@@ -20,9 +20,11 @@
     "@angular/platform-server": "^22.2.0",
     "@angular/router": "^22.2.0",
     "@angular/ssr": "^22.2.5",
+    "@fontsource-variable/manrope": "^6.0.0",
     "express": "^5.1.0",
+    "lucide": "^1.97.0",
     "rxjs": "~7.8.0",
-    "three": "0.188.0",
+    "three": "^0.188.0",
     "tslib": "^2.3.0"
   },
   "devDependencies": {

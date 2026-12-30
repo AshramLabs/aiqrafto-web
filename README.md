@@ -1,23 +1,26 @@
 # Aiqrafto web
 
-Angular 22 customer application for the Aiqrafto custom sculpture studio. The first workflow is the authenticated model workspace: upload a 3D source model, follow geometry processing, and inspect its generated GLB preview and geometry report.
+Angular 22 customer application for the Aiqrafto custom sculpture studio. The
+Design Studio remains at `/`; the authenticated Model Workspace is available
+at `/models`.
 
-## Requirements
+## Requirements and local development
 
-- Node.js 24.11 or newer
-- npm 11 or newer
-- The Aiqrafto backend running at `http://localhost:3000`
+- Node.js 24.11 or newer and npm 11 or newer
+- Ollama for local AI generation in the Design Studio (optional; Mock AI works offline)
+- The Aiqrafto backend at `http://localhost:3000` for account and model workflows
 
-## Local development
-
-Install the frontend dependencies and start Angular:
+Install and start the web app:
 
 ```bash
 npm ci
 npm start
 ```
 
-Open `http://localhost:4200`. The app uses `public/runtime-config.js` to set the API base URL. Its local default is `http://localhost:3000/api/v1`. Set the deployed API URL there before building or replace the file in the hosting pipeline. The backend must allow the exact frontend origin through `WEB_ORIGIN`; locally use `http://localhost:4200`.
+Open `http://localhost:4200`. The model workspace uses `public/runtime-config.js`
+for the API base URL, which defaults to `http://localhost:3000/api/v1`. The
+backend must allow the exact frontend origin through `WEB_ORIGIN`; locally use
+`http://localhost:4200`.
 
 Build the production application with:
 
@@ -25,18 +28,51 @@ Build the production application with:
 npm run build
 ```
 
-The authenticated routes (`/login`, `/register`, and `/models`) are client-rendered. This keeps cookie-backed customer data out of server-rendered output.
+## Design Studio
 
-## Session and security
+The Design Studio at `/` includes a built-in walnut knot example and a local
+Ollama provider menu for Qwen3 4B, Qwen3 1.7B, and offline Mock AI. Reloading
+clears version history. The viewer uses WebGL 2.
 
-The browser uses the backend's HttpOnly session cookie and sends credentials with API requests. It reads a CSRF token from `GET /api/v1/auth/csrf`, sends the token in `X-CSRF-Token` for mutations, and fetches a fresh token after login or registration rotates the session. The token stays in memory; it is not written to local storage. The selected display language is stored separately as `aiqrafto-locale`.
+With native Ollama, start its server and run `ollama pull qwen3:4b` and
+`ollama pull qwen3:1.7b`. Alternatively, start a local Ollama container:
 
-## Model workspace
+```sh
+docker run -d --name aiqrafto-ollama -p 127.0.0.1:11434:11434 -v aiqrafto-ollama:/root/.ollama -e OLLAMA_NO_CLOUD=1 ollama/ollama
+docker exec aiqrafto-ollama ollama pull qwen3:4b
+docker exec aiqrafto-ollama ollama pull qwen3:1.7b
+```
 
-Customers can upload STL, OBJ, 3MF, STEP, or STP files. The browser creates file metadata with `POST /api/v1/files`, then uploads raw bytes with `PUT` to the returned `uploadUrl`. Upload progress is shown in the workspace. Client extension checks provide immediate feedback; the backend remains authoritative for signatures, file size, and upload state.
+Use `docker stop aiqrafto-ollama` and `docker start aiqrafto-ollama` to stop and
+resume it. The named volume retains the models. The studio calls the browser
+computer's local Ollama API; it requires no hosted inference or API key.
 
-After upload, the workspace polls `GET /api/v1/files/:id/geometry` while the job is queued or processing. A completed job can show the report and load its owner-authorized GLB from `GET /api/v1/files/:id/preview`. Three.js provides orbit, pan, and zoom controls. The viewer fetches the preview with the authenticated HTTP client and disposes its scene resources when the selected model changes.
+The provider validates generated JSON before displaying its parts. STL exports
+are concept meshes in millimetres. Components may intersect or float and need
+review before machining. Mock AI supports knot, spiral, and loop prompts.
 
-Geometry dimensions retain the units from the report. The backend currently reports units as unknown, so the interface does not label these values as millimetres. Geometry inspection does not confirm manufacturing feasibility.
+## Customer Model Workspace
 
-The interface includes German and English copy. German is the initial locale; customers can change the language in the auth and workspace headers.
+Customers can register at `/register`, sign in at `/login`, and upload STL,
+OBJ, 3MF, STEP, or STP files at `/models`. The workspace shows upload status,
+an interactive preview, and a geometry report. The backend geometry worker must
+be running for processing and previews to finish. See the backend README for
+local PostgreSQL, Redis, API, and worker setup.
+
+The browser uses the backend's HttpOnly session cookie and sends credentials
+with API requests. It reads a CSRF token from `GET /api/v1/auth/csrf`, sends the
+token in `X-CSRF-Token` for mutations, and fetches a fresh token after login or
+registration rotates the session. The token stays in memory; it is not written
+to local storage. The selected display language is stored separately as
+`aiqrafto-locale`.
+
+For uploads, the browser creates file metadata with `POST /api/v1/files`, then
+uploads raw bytes with `PUT` to the returned `uploadUrl`. The workspace polls
+`GET /api/v1/files/:id/geometry` while the job is queued or processing. A
+completed job can show the report and load its owner-authorized GLB from
+`GET /api/v1/files/:id/preview`.
+
+Geometry dimensions retain the units from the report. The backend currently
+reports units as unknown, so the interface does not label these values as
+millimetres. Geometry inspection does not confirm manufacturing feasibility.
+The interface includes German and English copy; German is the initial locale.

@@ -3,6 +3,12 @@ import { authGuard } from './core/session/auth.guard';
 
 export const routes: Routes = [
   {
+    path: '',
+    pathMatch: 'full',
+    loadComponent: () =>
+      import('./features/studio/studio-page').then((module) => module.StudioPage),
+  },
+  {
     path: 'login',
     loadComponent: () => import('./features/auth/auth-page').then((module) => module.AuthPage),
     data: { mode: 'login' },
@@ -18,6 +24,5 @@ export const routes: Routes = [
     loadComponent: () =>
       import('./features/models/model-workspace-page').then((module) => module.ModelWorkspacePage),
   },
-  { path: '', pathMatch: 'full', redirectTo: 'models' },
-  { path: '**', redirectTo: 'models' },
+  { path: '**', redirectTo: '' },
 ];

@@ -79,6 +79,7 @@ export const messages = {
     nonManifold: 'The mesh has non-manifold edges.',
     saveReportNote: 'Geometry checks are an inspection aid and do not confirm manufacturability.',
     preview: 'Interactive 3D model preview',
+    designStudio: 'Design studio',
   },
   de: {
     brand: 'Aiqrafto',
@@ -161,6 +162,7 @@ export const messages = {
     nonManifold: 'Das Mesh enthält nicht-manifold Kanten.',
     saveReportNote: 'Die Geometrieprüfung dient der Sichtung und bestätigt keine Herstellbarkeit.',
     preview: 'Interaktive 3D-Modellvorschau',
+    designStudio: 'Designstudio',
   },
 } as const;
 
